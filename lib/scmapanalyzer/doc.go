@@ -12,7 +12,8 @@
 // (hd_units/u<ID>.mask.png) for callers that tint on their own. Sprites are at 2 pixels per map
 // pixel; [UnitImageAnchor] says where the unit's position falls in each, and
 // [UnitImageOptions.Shadow] / [UnitShadowImage] return the shadow drawn under it. Sprites, masks,
-// shadows and anchors are baked by tools/hdbake from a StarCraft: Remastered install.
+// shadows and anchors are baked by tools/hdbake from a StarCraft: Remastered install, as are the
+// yellow upgrade and tech command-card icons [UpgradeImagePNG] returns by screp name.
 //
 // [CreepTexturePNG], [CreepEdgesPNG] and [CreepEdgeFrame] draw zerg creep like the game.
 package scmapanalyzer
