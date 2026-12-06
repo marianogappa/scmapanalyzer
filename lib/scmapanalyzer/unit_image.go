@@ -13,6 +13,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/icza/screp/rep/repcmd"
 	"github.com/icza/screp/rep/repcore"
 	"github.com/marianogappa/scmapanalyzer/internal/qoi"
 )
@@ -248,6 +249,57 @@ func UnitOrBuildingImage(name string, opts UnitImageOptions) (*image.NRGBA, erro
 // UnitOrBuildingImagePNGWithOptions is [UnitOrBuildingImage] encoded as PNG.
 func UnitOrBuildingImagePNGWithOptions(name string, opts UnitImageOptions) ([]byte, error) {
 	img, err := UnitOrBuildingImage(name, opts)
+	if err != nil {
+		return nil, err
+	}
+	return encodeUnitPNG(img)
+}
+
+var upgradeIconFiles = upgradeIconIndex()
+
+// upgradeIconIndex maps each normalized screp upgrade and tech name to its icon file. A name is
+// also reachable without its parenthesized hint, e.g. "Ion Thrusters" for
+// "Ion Thrusters (Vulture Speed)".
+func upgradeIconIndex() map[string]string {
+	idx := map[string]string{}
+	add := func(name, file string) {
+		if _, err := fs.Stat(hdUpgradeFiles, file); err != nil {
+			return
+		}
+		idx[normalizeUnitOrBuildingName(name)] = file
+		if base, _, ok := strings.Cut(name, " ("); ok {
+			if _, taken := idx[normalizeUnitOrBuildingName(base)]; !taken {
+				idx[normalizeUnitOrBuildingName(base)] = file
+			}
+		}
+	}
+	for _, u := range repcmd.Upgrades {
+		add(u.Name, fmt.Sprintf("hd_upgrades/upgrade%d.qoi", u.ID))
+	}
+	for _, t := range repcmd.Techs {
+		add(t.Name, fmt.Sprintf("hd_upgrades/tech%d.qoi", t.ID))
+	}
+	return idx
+}
+
+// UpgradeImage returns the yellow command-card icon of an upgrade or researched tech. Name is
+// screp's upgrade or tech name (e.g. "Terran Infantry Weapons", "Spider Mines"),
+// case-insensitive, with or without its parenthesized hint.
+func UpgradeImage(name string) (*image.NRGBA, error) {
+	file, ok := upgradeIconFiles[normalizeUnitOrBuildingName(name)]
+	if !ok {
+		return nil, fmt.Errorf("unknown upgrade or tech name %q", name)
+	}
+	b, err := fs.ReadFile(hdUpgradeFiles, file)
+	if err != nil {
+		return nil, fmt.Errorf("read upgrade icon: %w", err)
+	}
+	return qoi.DecodeToNRGBA(b)
+}
+
+// UpgradeImagePNG is [UpgradeImage] encoded as PNG.
+func UpgradeImagePNG(name string) ([]byte, error) {
+	img, err := UpgradeImage(name)
 	if err != nil {
 		return nil, err
 	}
