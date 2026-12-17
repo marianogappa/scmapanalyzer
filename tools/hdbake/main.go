@@ -2,7 +2,8 @@
 // StarCraft: Remastered install, reading HD2/anim/main_NNN.anim and the arr/*.dat, images.tbl,
 // iscript.bin and LO offset files straight from its CASC storage. It also bakes each tileset's
 // creep edge frames and the resource shadows for internal/mapgfx, and the upgrade and tech
-// command-card icons into lib/scmapanalyzer/hd_upgrades.
+// command-card icons into lib/scmapanalyzer/hd_upgrades, and the top bar's resource icons into
+// lib/scmapanalyzer/hd_resources.
 //
 // Most sprites were baked earlier from a single HD2 frame and then hand-tuned, so they are kept
 // as they are: hdbake finds the frame and crop each one came from and records where the unit's
@@ -98,8 +99,9 @@ func main() {
 	tilesetsDir := flag.String("tilesets", "internal/mapgfx/data/tilesets", "directory for creep_edges.png per tileset")
 	spritesDir := flag.String("sprites", "internal/mapgfx/data/sprites", "directory for resource shadow sprites")
 	upgradesDir := flag.String("upgrades", "lib/scmapanalyzer/hd_upgrades", "directory of embedded upgrade and tech icons")
+	resourcesDir := flag.String("resources", "lib/scmapanalyzer/hd_resources", "directory of embedded resource icons")
 	flag.Parse()
-	if err := run(*scDir, *unitsDir, *anchorsFile, *tilesetsDir, *spritesDir, *upgradesDir); err != nil {
+	if err := run(*scDir, *unitsDir, *anchorsFile, *tilesetsDir, *spritesDir, *upgradesDir, *resourcesDir); err != nil {
 		fmt.Fprintln(os.Stderr, "hdbake:", err)
 		os.Exit(1)
 	}
@@ -111,7 +113,7 @@ type baker struct {
 	anims map[int]*anim
 }
 
-func run(scDir, unitsDir, anchorsFile, tilesetsDir, spritesDir, upgradesDir string) error {
+func run(scDir, unitsDir, anchorsFile, tilesetsDir, spritesDir, upgradesDir, resourcesDir string) error {
 	st, err := casc.Open(scDir)
 	if err != nil {
 		return err
@@ -124,6 +126,9 @@ func run(scDir, unitsDir, anchorsFile, tilesetsDir, spritesDir, upgradesDir stri
 		return err
 	}
 	if err := bakeCmdIcons(st, upgradesDir); err != nil {
+		return err
+	}
+	if err := bakeHUDResourceIcons(st, resourcesDir); err != nil {
 		return err
 	}
 	data, err := loadGameData(st.ReadFile)

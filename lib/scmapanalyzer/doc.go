@@ -13,7 +13,8 @@
 // pixel; [UnitImageAnchor] says where the unit's position falls in each, and
 // [UnitImageOptions.Shadow] / [UnitShadowImage] return the shadow drawn under it. Sprites, masks,
 // shadows and anchors are baked by tools/hdbake from a StarCraft: Remastered install, as are the
-// yellow upgrade and tech command-card icons [UpgradeImagePNG] returns by screp name.
+// yellow upgrade and tech command-card icons [UpgradeImagePNG] returns by screp name
+// and the top bar's mineral and gas icons [ResourceImagePNG] returns.
 //
 // [CreepTexturePNG], [CreepEdgesPNG] and [CreepEdgeFrame] draw zerg creep like the game.
 package scmapanalyzer
