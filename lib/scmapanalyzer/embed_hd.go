@@ -7,3 +7,6 @@ var hdQoiFiles embed.FS
 
 //go:embed hd_upgrades/*.qoi
 var hdUpgradeFiles embed.FS
+
+//go:embed hd_resources/*.qoi
+var hdResourceFiles embed.FS
