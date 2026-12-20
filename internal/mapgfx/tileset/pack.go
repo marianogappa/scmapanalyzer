@@ -18,25 +18,26 @@ import (
 //   - TileMegatile: for map tile ID t, TileMegatile[t] is its megatile index
 //     (was the cv5 megatile-reference table; index t == group*16 + slot).
 //   - Megatiles: flattened 16-entry minitile references per megatile; each entry
-//     is (minitileID<<1 | hFlip) (was the low 16 bits of a vx4ex entry).
+//     is (minitileID<<1 | hFlip) (a vx4ex entry; minitile IDs exceed 16 bits
+//     in most tilesets, so entries must stay 32-bit).
 //   - Minitiles: 8x8 palette-indexed pixels, 64 bytes each (was vr4).
 //
 // Binary layout (little-endian), produced by gen_pack.go:
 //
-//	magic        [4]byte  = "TSP1"
+//	magic        [4]byte  = "TSP2"
 //	tileCount    uint32   // len(TileMegatile)
 //	megatileN    uint32   // len(Megatiles)/16
 //	minitileN    uint32   // len(Minitiles)/64
 //	palette      [256]{R,G,B uint8}
 //	tileMegatile [tileCount]uint16
-//	megatiles    [megatileN*16]uint16
+//	megatiles    [megatileN*16]uint32
 //	minitiles    [minitileN*64]uint8
-const packMagic = "TSP1"
+const packMagic = "TSP2"
 
 type Pack struct {
 	Palette      color.Palette
 	TileMegatile []uint16
-	Megatiles    []uint16
+	Megatiles    []uint32
 	Minitiles    []byte
 }
 
@@ -62,7 +63,7 @@ func DecodePack(b []byte) (*Pack, error) {
 	off := 16
 	palBytes := 256 * 3
 	tmBytes := tileCount * 2
-	mtBytes := megatileN * 16 * 2
+	mtBytes := megatileN * 16 * 4
 	miniBytes := minitileN * 64
 	if len(b) != off+palBytes+tmBytes+mtBytes+miniBytes {
 		return nil, fmt.Errorf("tileset pack size mismatch: got %d", len(b))
@@ -83,9 +84,9 @@ func DecodePack(b []byte) (*Pack, error) {
 	}
 	off += tmBytes
 
-	megatiles := make([]uint16, megatileN*16)
+	megatiles := make([]uint32, megatileN*16)
 	for i := range megatiles {
-		megatiles[i] = binary.LittleEndian.Uint16(b[off+i*2 : off+i*2+2])
+		megatiles[i] = binary.LittleEndian.Uint32(b[off+i*4 : off+i*4+4])
 	}
 	off += mtBytes
 
