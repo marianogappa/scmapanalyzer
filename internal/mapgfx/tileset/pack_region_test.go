@@ -15,7 +15,7 @@ func testPack() *Pack {
 	for i := 0; i < 64; i++ {
 		minitiles[64+i] = 7
 	}
-	megatiles := make([]uint16, 2*16)
+	megatiles := make([]uint32, 2*16)
 	for i := 0; i < 16; i++ {
 		megatiles[16+i] = 1 << 1
 	}

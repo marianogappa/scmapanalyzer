@@ -86,16 +86,15 @@ func convertTileset(name string) error {
 	}
 
 	megatileN := len(vx4) / 64
-	megatiles := make([]uint16, megatileN*16)
+	megatiles := make([]uint32, megatileN*16)
 	for i := range megatiles {
-		ref32 := binary.LittleEndian.Uint32(vx4[i*4 : i*4+4])
-		megatiles[i] = uint16(ref32 & 0xFFFF)
+		megatiles[i] = binary.LittleEndian.Uint32(vx4[i*4 : i*4+4])
 	}
 
 	minitileN := len(vr4) / 64
 
-	buf := make([]byte, 0, 16+256*3+len(tileMegatile)*2+len(megatiles)*2+len(vr4))
-	buf = append(buf, "TSP1"...)
+	buf := make([]byte, 0, 16+256*3+len(tileMegatile)*2+len(megatiles)*4+len(vr4))
+	buf = append(buf, "TSP2"...)
 	buf = appendU32(buf, uint32(len(tileMegatile)))
 	buf = appendU32(buf, uint32(megatileN))
 	buf = appendU32(buf, uint32(minitileN))
@@ -106,7 +105,7 @@ func convertTileset(name string) error {
 		buf = appendU16(buf, v)
 	}
 	for _, v := range megatiles {
-		buf = appendU16(buf, v)
+		buf = appendU32(buf, v)
 	}
 	buf = append(buf, vr4...)
 
